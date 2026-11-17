@@ -55,7 +55,7 @@ namespace PlanBuild.Client
                     ? $"Buildheim placement active | {planner.Config.PlacementKey.Value}: disable | {planner.Config.ToggleKey.Value}: planner"
                     : "";
                 if (showPlacement && planner.Config.ShowHud.Value)
-                    hudText.text += "\n" + planner.Config.Positioning.ProjectionHints;
+                    hudText.text += "\n\n" + planner.Config.Positioning.ProjectionHints;
                 if (showDetails && planner.Selection.Editing)
                 {
                     var selection = planner.Selection;

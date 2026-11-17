@@ -130,5 +130,9 @@ For configurable positioning keys (issue #12):
 - With the hammer equipped, holding any configured move or height modifier must pause building and consume the wheel without camera zoom or hammer rotation. Repeat the PlantEasily cultivator check above with Buildheim's move modifier rebound.
 - Edit a capture box with rebound keys, including raising corner B with the height modifier. Saving a flat box must name the configured height modifier.
 
+For HUD section spacing (issue #11):
+
+- With placement enabled and HUD details shown, a blank line must separate the placement-active line from the positioning shortcuts. Check at different UI scales and with the stamina bar visible: the taller HUD must stay clear of the bar and of Valheim's build UI. With HUD details hidden, only the single indicator line must show.
+
 The client plugin does not require an asset-bundle build. Editable banner and
 icon sources live in `assets/artwork/`.
