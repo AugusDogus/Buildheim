@@ -2,11 +2,9 @@
   <img src="package/banner.png" alt="Buildheim: blueprints for Valheim" width="900">
 </p>
 
-<p align="center">Plan it. Gather it. Build it.</p>
-
 A client-only blueprint mod for Valheim, inspired by Litematica. Load or capture a building, position a private hologram, and build it with your normal hammer.
 
-**Only you need the mod.** The server and other players do not need Buildheim. Your blueprint stays local; the pieces you build become ordinary world objects. Building uses materials from your inventory.
+The server and other players do not need Buildheim. Your blueprint stays local; the pieces you build become ordinary world objects. Building uses materials from your inventory.
 
 ## Installation
 
