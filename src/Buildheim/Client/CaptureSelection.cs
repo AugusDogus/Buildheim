@@ -19,8 +19,10 @@ namespace PlanBuild.Client
         public string SelectedCorner => firstSelected ? "A" : "B";
         public string Status { get; private set; } = "Aim at the ground or a building and pick two opposite corners.";
         private bool Active => Editing && canTakeInput();
-        private bool Move => keys().Move.Held(Input.GetKey);
-        private bool Height => keys().Height.Held(Input.GetKey);
+        // Cached: C# 8 allocates a new delegate for each method-group conversion, and these run on input hot paths.
+        private static readonly Func<KeyCode, bool> KeyHeld = Input.GetKey;
+        private bool Move => keys().Move.Held(KeyHeld);
+        private bool Height => keys().Height.Held(KeyHeld);
 
         public CaptureSelection(Func<bool> canTakeInput, Func<PositioningKeys> keys)
         {
@@ -92,9 +94,9 @@ namespace PlanBuild.Client
             if (!instance.Height && GameCamera.instance)
             {
                 var rotation = Quaternion.Euler(0, GameCamera.instance.transform.eulerAngles.y, 0);
-                axis = rotation * (keys.SidewaysHeld(Input.GetKey) ? Vector3.right : Vector3.forward);
+                axis = rotation * (keys.SidewaysHeld(KeyHeld) ? Vector3.right : Vector3.forward);
             }
-            bool coarse = keys.Larger.Held(Input.GetKey);
+            bool coarse = keys.Larger.Held(KeyHeld);
             var position = selected.Value + axis * Mathf.Sign(wheel) * (coarse ? 1f : 0.1f);
             if (instance.firstSelected) instance.First = position; else instance.Second = position;
         }
@@ -121,7 +123,7 @@ namespace PlanBuild.Client
         [HarmonyPrefix, HarmonyPatch(typeof(ZInput), nameof(ZInput.GetButtonDown))]
         private static bool SuppressSit(string name, ref bool __result)
         {
-            if (instance == null || !instance.Active || !instance.Move || name != "Sit" || !instance.keys().SidewaysHeld(Input.GetKey)) return true;
+            if (name != "Sit" || instance == null || !instance.Active || !instance.Move || !instance.keys().SidewaysHeld(KeyHeld)) return true;
             __result = false;
             return false;
         }

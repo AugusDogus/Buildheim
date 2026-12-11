@@ -34,8 +34,9 @@ namespace PlanBuildTest
         [DataRow(KeyCode.RightShift, KeyCode.LeftShift, "Shift")]
         [DataRow(KeyCode.LeftAlt, KeyCode.LeftAlt, "LeftAlt")]
         [DataRow(KeyCode.LeftControl, KeyCode.RightAlt, "LeftControl/RightAlt")]
+        [DataRow(KeyCode.LeftArrow, KeyCode.RightArrow, "LeftArrow/RightArrow")]
         [DataRow(KeyCode.None, KeyCode.None, "Unbound")]
-        public void ModifierLabelsCombineOnlyMatchingLeftAndRightKeys(KeyCode primary, KeyCode alternate, string expected)
+        public void ModifierLabelsCombineOnlyLeftAndRightCtrlAltOrShift(KeyCode primary, KeyCode alternate, string expected)
         {
             Assert.AreEqual(expected, new ModifierKey(primary, alternate).Label);
         }

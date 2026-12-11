@@ -20,26 +20,21 @@ namespace PlanBuild.Client
         public bool Held(Func<KeyCode, bool> isHeld) =>
             (Primary != KeyCode.None && isHeld(Primary)) || (Alternate != KeyCode.None && isHeld(Alternate));
 
-        // A left/right pair shows its shared name ("Ctrl"); other keys use their config-file names.
+        // Left and right Ctrl, Alt or Shift show as one key ("Ctrl"); other keys use their config-file names.
         public string Label
         {
             get
             {
                 if (Primary == KeyCode.None || Primary == Alternate) return PositioningKeys.Name(Alternate);
                 if (Alternate == KeyCode.None) return PositioningKeys.Name(Primary);
-                string pair = PairName(Primary, Alternate) ?? PairName(Alternate, Primary);
-                return pair ?? $"{Primary}/{Alternate}";
+                return PairName(Primary, Alternate) ?? PairName(Alternate, Primary) ?? $"{Primary}/{Alternate}";
             }
         }
 
-        private static string PairName(KeyCode left, KeyCode right)
-        {
-            string name = left.ToString();
-            if (!name.StartsWith("Left", StringComparison.Ordinal) || name.Length == 4) return null;
-            string shared = name.Substring(4);
-            if (right.ToString() != "Right" + shared) return null;
-            return shared == "Control" ? "Ctrl" : shared;
-        }
+        private static string PairName(KeyCode left, KeyCode right) =>
+            left == KeyCode.LeftControl && right == KeyCode.RightControl ? "Ctrl" :
+            left == KeyCode.LeftAlt && right == KeyCode.RightAlt ? "Alt" :
+            left == KeyCode.LeftShift && right == KeyCode.RightShift ? "Shift" : null;
     }
 
     // The keys that position a blueprint hologram or capture-box corner with the mouse wheel.

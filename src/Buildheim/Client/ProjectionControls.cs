@@ -14,8 +14,10 @@ namespace PlanBuild.Client
         private int lastFrame = -1;
         public static bool Adjusting => instance != null && instance.Held;
         public bool Held => activeProjection() != null && (Move || Height);
-        private bool Move => keys().Move.Held(Input.GetKey);
-        private bool Height => keys().Height.Held(Input.GetKey);
+        // Cached: C# 8 allocates a new delegate for each method-group conversion, and these run on input hot paths.
+        private static readonly Func<KeyCode, bool> KeyHeld = Input.GetKey;
+        private bool Move => keys().Move.Held(KeyHeld);
+        private bool Height => keys().Height.Held(KeyHeld);
 
         public ProjectionControls(Func<BlueprintProjection> activeProjection, Func<PositioningKeys> keys)
         {
@@ -40,7 +42,7 @@ namespace PlanBuild.Client
             var projection = instance.activeProjection();
             var keys = instance.keys();
             float direction = Mathf.Sign(wheel);
-            bool coarse = keys.Larger.Held(Input.GetKey);
+            bool coarse = keys.Larger.Held(KeyHeld);
             bool move = instance.Move, height = instance.Height;
             if (move && height) projection.Yaw = BlueprintRotation.Turn(projection.Yaw, (int)direction, coarse);
             else
@@ -49,7 +51,7 @@ namespace PlanBuild.Client
                 if (!height && GameCamera.instance)
                 {
                     var forward = Quaternion.Euler(0, GameCamera.instance.transform.eulerAngles.y, 0);
-                    axis = forward * (keys.SidewaysHeld(Input.GetKey) ? Vector3.right : Vector3.forward);
+                    axis = forward * (keys.SidewaysHeld(KeyHeld) ? Vector3.right : Vector3.forward);
                 }
                 projection.Position += axis * direction * (coarse ? 1f : 0.1f);
             }
@@ -59,8 +61,8 @@ namespace PlanBuild.Client
         [HarmonyPrefix, HarmonyPatch(typeof(ZInput), nameof(ZInput.GetButtonDown))]
         private static bool PreventModifierActions(string name, ref bool __result)
         {
-            if (instance == null || !instance.Held || !instance.Move) return true;
-            if (name != "Crouch" && !(name == "Sit" && instance.keys().SidewaysHeld(Input.GetKey))) return true;
+            if ((name != "Crouch" && name != "Sit") || instance == null || !instance.Held || !instance.Move) return true;
+            if (name == "Sit" && !instance.keys().SidewaysHeld(KeyHeld)) return true;
             __result = false;
             return false;
         }
