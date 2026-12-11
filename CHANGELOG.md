@@ -1,4 +1,4 @@
-## Unreleased
+## 1.4.0
 
 - Make the blueprint and capture-box positioning keys configurable in the `[Positioning]` config section, defaulting to the previous Ctrl, Alt, X and Shift bindings, and show the configured keys in the HUD and planner.
 - Separate the placement-active indicator from the positioning shortcuts in the build HUD with a blank line.
